@@ -1,0 +1,9 @@
+#!/usr/bin/osascript
+
+tell application "Terminal"
+    do script "cd '/Users/sbu/Desktop/side project/local-llm-mcp' && source .venv/bin/activate && PYTHONPATH=src exec python -m local_llm_mcp.menubar_app"
+end tell
+
+tell application "Terminal"
+    set miniaturized of front window to true
+end tell
