@@ -10,12 +10,11 @@
 import time
 from typing import Any
 
-from ..llm_client import LLMClient
 from ..metrics import metrics
-from ..types import CompletionRequest, Language, DetailLevel
+from ..types import CompletionRequest, Language, DetailLevel, LLMClientProtocol
 
 
-async def explain_code(client: LLMClient, arguments: dict[str, Any]) -> str:
+async def explain_code(client: LLMClientProtocol, arguments: dict[str, Any]) -> str:
     """解釋程式碼
 
     Args:

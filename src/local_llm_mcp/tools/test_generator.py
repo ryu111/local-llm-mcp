@@ -10,12 +10,11 @@
 import time
 from typing import Any
 
-from ..llm_client import LLMClient
 from ..metrics import metrics
-from ..types import CompletionRequest, Language, TestingFramework
+from ..types import CompletionRequest, Language, TestingFramework, LLMClientProtocol
 
 
-async def generate_tests(client: LLMClient, arguments: dict[str, Any]) -> str:
+async def generate_tests(client: LLMClientProtocol, arguments: dict[str, Any]) -> str:
     """生成單元測試
 
     Args:

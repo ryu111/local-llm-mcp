@@ -6,7 +6,7 @@
 import os
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
+from typing import Optional, Protocol
 
 
 def _get_env(key: str, default: str) -> str:
@@ -113,6 +113,22 @@ class CompletionResponse:
     finish_reason: FinishReason
 
 
+class LLMClientProtocol(Protocol):
+    """LLM Client 介面協議
+
+    定義 LLM Client 必須實現的方法。
+    讓 LLMClient 和 ServiceClient 都可以作為工具函數的參數。
+    """
+
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        """發送補全請求"""
+        ...
+
+    async def health_check(self) -> bool:
+        """檢查模型是否可用"""
+        ...
+
+
 # === 錯誤型別 ===
 
 class LLMErrorType(Enum):
@@ -177,6 +193,58 @@ class ToolName(Enum):
     GENERATE_TESTS = "generate_tests"
     ANALYZE_CODE = "analyze_code"
     EXPLAIN_CODE = "explain_code"
+
+
+# === 服務狀態相關 ===
+
+class ServiceStatus(Enum):
+    """LLM Service 狀態
+
+    用於 Menu Bar 顯示和 MCP Proxy 判斷。
+    """
+    COLD = "cold"  # 🔴 Service 未啟動 或 模型未載入
+    LOADING = "loading"  # 🟡 模型載入中
+    READY = "ready"  # 🟢 模型已載入，可接受請求
+    ERROR = "error"  # ❌ 發生錯誤
+
+
+@dataclass
+class ServiceStatusResponse:
+    """服務狀態回應"""
+    status: ServiceStatus
+    model_loaded: bool
+    model_path: Optional[str] = None
+    error_message: Optional[str] = None
+    uptime_seconds: Optional[float] = None
+
+
+@dataclass
+class GenerateRequest:
+    """HTTP Service 生成請求"""
+    prompt: str
+    system_prompt: Optional[str] = None
+    max_tokens: int = 4096
+    temperature: float = 0.7
+
+
+@dataclass
+class GenerateResponse:
+    """HTTP Service 生成回應"""
+    content: str
+    success: bool
+    error_message: Optional[str] = None
+    inference_time: Optional[float] = None
+
+
+# === 服務配置 ===
+
+# LLM Service 預設 Port
+LLM_SERVICE_PORT = 8765
+LLM_SERVICE_HOST = "127.0.0.1"
+LLM_SERVICE_URL = f"http://{LLM_SERVICE_HOST}:{LLM_SERVICE_PORT}"
+
+# PID 檔案路徑（用於單例控制）
+LLM_SERVICE_PID_FILE = "~/.local-llm-mcp/service.pid"
 
 
 # === 監控指標型別 ===

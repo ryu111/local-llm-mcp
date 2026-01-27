@@ -10,12 +10,11 @@
 import time
 from typing import Any
 
-from ..llm_client import LLMClient
 from ..metrics import metrics
-from ..types import CompletionRequest, Language, AnalysisType
+from ..types import CompletionRequest, Language, AnalysisType, LLMClientProtocol
 
 
-async def analyze_code(client: LLMClient, arguments: dict[str, Any]) -> str:
+async def analyze_code(client: LLMClientProtocol, arguments: dict[str, Any]) -> str:
     """分析程式碼
 
     Args:
